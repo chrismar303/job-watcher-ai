@@ -1,7 +1,10 @@
 import httpx
-from job_watcher.config import SEARCH_API_KEY
 
-def search_jobs(query: str) -> list[dict]:
+from job_watcher.config import SEARCH_API_KEY
+from job_watcher.models import SearchResult
+
+
+def search_jobs(query: str) -> list[SearchResult]:
     response = httpx.post(
         "https://google.serper.dev/search",
         headers={
@@ -12,7 +15,11 @@ def search_jobs(query: str) -> list[dict]:
         },
         timeout=30.0
     )
-    response.raise_for_status()
     
+    response.raise_for_status()
     data = response.json()
-    return data.get("organic", [])
+
+    return [
+        SearchResult.model_validate(result)
+        for result in data.get("organic", [])
+    ]
