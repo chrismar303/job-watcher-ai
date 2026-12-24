@@ -1,0 +1,20 @@
+# Virtual environment
+.venv/
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+
+# Local database
+*.db
+
+# Testing artifacts
+.pytest_cache/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
