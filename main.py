@@ -1,11 +1,14 @@
+from job_watcher.queries import build_queries
 from job_watcher.search import search_jobs
-
 
 def main() -> None:
     print("Starting JobWatcher AI...")
 
-    query = 'site:jobs.ashbyhq.com "Software Engineer" "remote"'
-    jobs = search_jobs(query)
+    queries = build_queries()
+    jobs = []
+
+    for query in queries:
+        jobs.extend(search_jobs(query))
 
     print(f"Found {len(jobs)} jobs.\n")
 

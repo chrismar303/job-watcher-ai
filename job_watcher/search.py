@@ -11,7 +11,8 @@ def search_jobs(query: str) -> list[SearchResult]:
             "X-API-KEY": SEARCH_API_KEY
         },
         json={
-            "q": query
+            "q": query,
+            "tbs": "qdr:d" # qdr:d past 24h 
         },
         timeout=30.0
     )
