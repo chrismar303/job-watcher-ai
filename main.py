@@ -1,16 +1,23 @@
-from job_watcher.config import (
-    SEARCH_API_KEY,
-    LLM_API_KEY,
-    DISCORD_WEBHOOK_URL,
-)
-
+from job_watcher.queries import build_queries
+from job_watcher.search import search_jobs
 
 def main() -> None:
     print("Starting JobWatcher AI...")
-    print(f"Search API configured: {bool(SEARCH_API_KEY)}")
-    print(f"LLM API configured: {bool(LLM_API_KEY)}")
-    print(f"Discord configured: {bool(DISCORD_WEBHOOK_URL)}")
+
+    queries = build_queries()
+    jobs = []
+
+    for query in queries:
+        jobs.extend(search_jobs(query))
+
+    print(f"Found {len(jobs)} jobs.\n")
+
+    for job in jobs:
+        print(job.title)
+        print(job.link)
+        print()
 
 
+    
 if __name__ == "__main__":
     main()
