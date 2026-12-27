@@ -1,5 +1,7 @@
 import httpx
+from google.genai.errors import APIError
 
+from job_watcher.evaluation import evaluate_job
 from job_watcher.extraction import extract_job
 from job_watcher.queries import build_queries
 from job_watcher.search import search_jobs
@@ -11,6 +13,7 @@ def main() -> None:
     queries = build_queries()
     search_results = []
     jobs = []
+    matches = []
 
     # Job discovery
     for query in queries:
@@ -32,6 +35,37 @@ def main() -> None:
             print(f"[Failed] {result.title}: {error}")
     
     print(f"\nSuccessfully extracted {len(jobs)} job postings.")
+
+    # AI evaluation
+    for job in jobs:
+        try:
+            evaluation = evaluate_job(job)
+
+            if evaluation.is_match:
+                matches.append((job, evaluation))
+                print(f"[Match] {job.title}: {evaluation.match_score}/100")
+            else:
+                print(f"[Rejected] {job.title}")
+        except (APIError, httpx.HTTPError, ValueError) as error:
+            print(f"[Evaluation failed] {job.title}: {error}")
+
+    # Sort matches by score (ranking)
+    matches.sort(
+        key=lambda match: match[1].match_score,
+        reverse=True
+    )
+
+    # Display approved matches
+    print(f"\nFound {len(matches)} matching jobs.\n")
+
+    for job, evaluation in matches:
+        print(f"{evaluation.role_title} @ {evaluation.company_name}")
+        print(f"Match score: {evaluation.match_score}/100")
+        print(f"Reason: {evaluation.summary_reason}")
+        print(f"URL: {job.url}")
+        print()
+
+
 
 
     
