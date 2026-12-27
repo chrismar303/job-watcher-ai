@@ -1,21 +1,37 @@
+import httpx
+
+from job_watcher.extraction import extract_job
 from job_watcher.queries import build_queries
 from job_watcher.search import search_jobs
+
 
 def main() -> None:
     print("Starting JobWatcher AI...")
 
     queries = build_queries()
+    search_results = []
     jobs = []
 
+    # Job discovery
     for query in queries:
-        jobs.extend(search_jobs(query))
+        search_results.extend(search_jobs(query))
 
-    print(f"Found {len(jobs)} jobs.\n")
+    print(f"Discovered {len(search_results)} search results.\n")
 
-    for job in jobs:
-        print(job.title)
-        print(job.link)
-        print()
+    # Job extraction
+    for result in search_results:
+        try:
+            job = extract_job(result.link)
+
+            if job is not None:
+                jobs.append(job)
+                print(f"[Extracted] {job.title}")
+            else:
+                print(f"[Unavailable] {result.title}")
+        except (httpx.HTTPError, ValueError, KeyError) as error:
+            print(f"[Failed] {result.title}: {error}")
+    
+    print(f"\nSuccessfully extracted {len(jobs)} job postings.")
 
 
     
