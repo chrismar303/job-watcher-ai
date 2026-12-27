@@ -15,7 +15,7 @@ def fetch_ashby_board(board_name: str) -> list[dict]:
 
     response.raise_for_status()
     return response.json()["jobs"]
-
+ 
 
 def parse_ashby_url(url: str) -> tuple[str, str]:
     parsed = urlparse(url)
