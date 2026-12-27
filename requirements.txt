@@ -2,3 +2,4 @@ httpx
 pydantic
 python-dotenv
 beautifulsoup4
+google-genai
