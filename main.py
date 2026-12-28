@@ -1,19 +1,27 @@
 import httpx
 from google.genai.errors import APIError
 
+from job_watcher.database import (
+    DB_PATH,
+    has_seen_job,
+    initialize_database,
+    save_seen_job,
+)
 from job_watcher.evaluation import evaluate_job
 from job_watcher.extraction import extract_job
 from job_watcher.queries import build_queries
 from job_watcher.search import search_jobs
 
 
-def main() -> None:
+def main(db_path: str = DB_PATH) -> None:
     print("Starting JobWatcher AI...")
+    initialize_database(db_path)
 
     queries = build_queries()
     search_results = []
     jobs = []
     matches = []
+    processed_this_run = set()
 
     # Job discovery
     for query in queries:
@@ -38,14 +46,22 @@ def main() -> None:
 
     # AI evaluation
     for job in jobs:
+        identity = (job.source, job.company_slug, job.job_id)
+        if identity in processed_this_run or has_seen_job(job, db_path):
+            print(f"[Skipped] {job.title}: Already processed")
+            continue
+
         try:
             evaluation = evaluate_job(job)
+            processed_this_run.add(identity)
 
             if evaluation.is_match:
                 matches.append((job, evaluation))
                 print(f"[Match] {job.title}: {evaluation.match_score}/100")
             else:
                 print(f"[Rejected] {job.title}")
+                save_seen_job(job, False, db_path)
+
         except (APIError, httpx.HTTPError, ValueError) as error:
             print(f"[Evaluation failed] {job.title}: {error}")
 
@@ -64,6 +80,8 @@ def main() -> None:
         print(f"Reason: {evaluation.summary_reason}")
         print(f"URL: {job.url}")
         print()
+
+        save_seen_job(job, True, db_path)
 
 
 

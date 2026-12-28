@@ -4,7 +4,7 @@ from job_watcher.models import JobEvaluation, JobPosting, SearchResult
 from main import main
 
 
-def test_main_filters_and_ranks_jobs(capsys):
+def test_main_filters_and_ranks_jobs(capsys, tmp_path):
     # Arrange
     jobs = [
         JobPosting(
@@ -43,7 +43,7 @@ def test_main_filters_and_ranks_jobs(capsys):
         patch("main.extract_job", side_effect=jobs),
         patch("main.evaluate_job", side_effect=evaluations),
     ):
-        main()
+        main(db_path=str(tmp_path / "test.db"))
 
     # Assert
     output = capsys.readouterr().out
