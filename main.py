@@ -1,6 +1,7 @@
 import httpx
 from google.genai.errors import APIError
 
+from job_watcher.config import DISCORD_WEBHOOK_URL
 from job_watcher.database import (
     DB_PATH,
     has_seen_job,
@@ -9,6 +10,7 @@ from job_watcher.database import (
 )
 from job_watcher.evaluation import evaluate_job
 from job_watcher.extraction import extract_job
+from job_watcher.notifications import send_job_notification
 from job_watcher.queries import build_queries
 from job_watcher.search import search_jobs
 
@@ -41,7 +43,7 @@ def main(db_path: str = DB_PATH) -> None:
                 print(f"[Unavailable] {result.title}")
         except (httpx.HTTPError, ValueError, KeyError) as error:
             print(f"[Failed] {result.title}: {error}")
-    
+
     print(f"\nSuccessfully extracted {len(jobs)} job postings.")
 
     # AI evaluation
@@ -71,7 +73,7 @@ def main(db_path: str = DB_PATH) -> None:
         reverse=True
     )
 
-    # Display approved matches
+    # Deliver approved matches
     print(f"\nFound {len(matches)} matching jobs.\n")
 
     for job, evaluation in matches:
@@ -81,11 +83,18 @@ def main(db_path: str = DB_PATH) -> None:
         print(f"URL: {job.url}")
         print()
 
+        try:
+            if DISCORD_WEBHOOK_URL:
+                send_job_notification(job, evaluation)
+                print(f"[Notified] {job.title}")
+
+        except (httpx.HTTPError, ValueError):
+            print(f"[Notification failed] {job.title}")
+            continue
+
         save_seen_job(job, True, db_path)
 
 
 
-
-    
 if __name__ == "__main__":
     main()
