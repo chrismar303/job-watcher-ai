@@ -55,6 +55,7 @@ def test_main_filters_and_ranks_jobs(capsys, tmp_path):
     assert "Found 2 matching jobs." in output
     assert jobs[1].url not in output
     assert output.index(jobs[2].url) < output.index(jobs[0].url)
+    assert f"[Rejected] {jobs[1].title}: {evaluations[1].summary_reason}" in output
 
 
 def test_main_skips_duplicate_jobs(capsys, tmp_path):

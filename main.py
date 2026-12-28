@@ -61,7 +61,7 @@ def main(db_path: str = DB_PATH) -> None:
                 matches.append((job, evaluation))
                 print(f"[Match] {job.title}: {evaluation.match_score}/100")
             else:
-                print(f"[Rejected] {job.title}")
+                print(f"[Rejected] {job.title}: {evaluation.summary_reason}")
                 save_seen_job(job, False, db_path)
 
         except (APIError, httpx.HTTPError, ValueError) as error:
